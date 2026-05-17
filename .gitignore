@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.env
+
+# Model weights (large files — commit only final version)
+model/checkpoints/*.h5
+model/checkpoints/*.keras
+
+# Training data (auto-downloaded, never commit)
+data/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+model/training_log.json
+model/training_results.png
+model/predictions_sample.png
+model/confusion_matrix.png

@@ -1,0 +1,13 @@
+# Web framework
+flask==3.0.3
+flask-cors==4.0.1
+
+# AI / ML core
+tensorflow==2.16.1
+numpy==1.26.4
+
+# Image processing (resize and normalize the canvas drawing)
+pillow==10.3.0
+
+# Training visualization
+matplotlib==3.9.0
