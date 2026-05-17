@@ -1,47 +1,71 @@
-# DigitVision
+# DigitVision 🧠✍️
 
-A full-stack AI web application that recognizes handwritten digits (0–9) in real time using a Convolutional Neural Network trained on MNIST.
+<div align="center">
 
-Built step-by-step as a learning project — every design decision is documented in the source code comments.
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-2.16-FF6F00?style=flat&logo=tensorflow&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.0-000000?style=flat&logo=flask&logoColor=white)
+![Accuracy](https://img.shields.io/badge/Accuracy-99.27%25-4ade80?style=flat)
+![License](https://img.shields.io/badge/License-MIT-blue?style=flat)
 
-## Architecture
+**A full-stack AI web application that recognizes handwritten digits (0–9) in real time.**
+
+Built from scratch — including model training, REST API, and interactive frontend.
+
+[Demo](#demo) · [How it works](#how-it-works) · [Quick Start](#quick-start) · [Experiments](#experiments)
+
+</div>
+
+---
+
+## What it does
+
+Draw any digit on the canvas. The AI predicts it instantly — showing the predicted digit, confidence score, and a full probability distribution across all 10 classes.
+
+No external AI APIs. The model is trained and served entirely locally.
+
+---
+
+## Demo
+
+> Draw → Predict → See confidence scores across all 10 digits
+
+| Canvas | Prediction |
+|--------|------------|
+| User draws a digit (0–9) on the HTML5 canvas | CNN outputs probabilities for all classes. Top class shown with confidence % |
+
+---
+
+## How it works
 
 ```
-frontend/   →  HTML5 Canvas drawing interface (Vanilla JS)
-backend/    →  Flask REST API (Python)
-model/      →  CNN definition, interactive training, evaluation
+User draws on canvas
+      ↓
+canvas.toDataURL() → base64 PNG
+      ↓
+POST /api/predict  (Flask)
+      ↓
+Pillow: resize to 28×28, normalize to [0,1]
+      ↓
+CNN model: 10 softmax probabilities
+      ↓
+JSON response → UI update
 ```
 
-## Quick Start
+### Model Architecture
 
-```bash
-# 1. Create and activate virtual environment
-python -m venv venv
-venv\Scripts\activate        # Windows
-# source venv/bin/activate   # macOS/Linux
-
-# 2. Install dependencies
-pip install -r backend/requirements.txt
-
-# 3. Train the model interactively
-cd model
-python train.py
-
-# 4. Start the backend API
-cd ../backend
-python app.py
-
-# 5. Open frontend/index.html in your browser
+```
+Input (28×28×1)
+  → Conv2D(32, 3×3, relu) + MaxPool
+  → Conv2D(64, 3×3, relu) + MaxPool
+  → Flatten
+  → Dense(128, relu) + Dropout(0.5)
+  → Dense(10, softmax)
 ```
 
-## Tech Stack
+Trained on **MNIST** (60,000 images). Final test accuracy: **99.27%** (73 wrong out of 10,000).
 
-| Layer    | Technology              |
-|----------|-------------------------|
-| Frontend | HTML5 Canvas, Vanilla JS |
-| Backend  | Python 3, Flask         |
-| AI Model | TensorFlow / Keras      |
-| Dataset  | MNIST (70,000 images)   |
+---
 
 ## Project Structure
 
@@ -49,23 +73,96 @@ python app.py
 DigitVision/
 ├── frontend/
 │   ├── index.html          # Main page
-│   ├── css/style.css       # Styles
+│   ├── css/style.css       # Dark theme UI
 │   └── js/
-│       ├── app.js          # Entry point
-│       ├── canvas.js       # Drawing logic
-│       ├── predict.js      # API communication
-│       └── ui.js           # UI updates
+│       ├── app.js          # Entry point — event wiring
+│       ├── canvas.js       # HTML5 Canvas drawing logic
+│       ├── predict.js      # fetch() → Flask API
+│       └── ui.js           # DOM updates, probability bars
 ├── backend/
-│   ├── app.py              # Flask server + routes
-│   ├── predict.py          # Prediction logic
-│   ├── preprocess.py       # Image normalization
-│   ├── model_loader.py     # Load saved model
-│   └── requirements.txt    # Python dependencies
+│   ├── app.py              # Flask server + /api/predict route
+│   ├── predict.py          # Inference pipeline
+│   ├── preprocess.py       # base64 PNG → 28×28 float32 tensor
+│   ├── model_loader.py     # Singleton model cache
+│   └── requirements.txt
 ├── model/
-│   ├── cnn.py              # CNN architecture
+│   ├── cnn.py              # CNN architecture definition
 │   ├── train.py            # Interactive training script
-│   ├── evaluate.py         # Test set evaluation + confusion matrix
+│   ├── evaluate.py         # Confusion matrix + sample predictions
 │   ├── visualize.py        # Training curve plots
-│   └── checkpoints/        # Saved model weights
-└── docs/                   # Notes and experiment logs
+│   └── checkpoints/        # Saved model weights (.keras)
+└── docs/
+    └── experiment_log.md   # Hyperparameter experiment results
 ```
+
+---
+
+## Quick Start
+
+```bash
+# 1. Clone
+git clone https://github.com/murodovdev/digit-vision.git
+cd digit-vision
+
+# 2. Create virtual environment
+python -m venv venv
+venv\Scripts\activate        # Windows
+# source venv/bin/activate   # macOS/Linux
+
+# 3. Install dependencies
+pip install -r backend/requirements.txt
+
+# 4. Train the model (interactive — you set the hyperparameters)
+cd model
+python train.py
+
+# 5. Start the backend
+cd ../backend
+python app.py
+
+# 6. Open frontend/index.html in your browser
+```
+
+---
+
+## Experiments
+
+Part of this project was running controlled experiments to understand how each hyperparameter affects training. All results are logged in [`docs/experiment_log.md`](docs/experiment_log.md).
+
+| Run | Learning Rate | Batch Size | Dropout | Accuracy | Key Finding |
+|-----|--------------|------------|---------|----------|-------------|
+| Baseline | 0.001 | 64 | 0.5 | **99.27%** | Best balance of speed and accuracy |
+| High LR | 0.05 | 64 | 0.5 | 10.28% | Loss stuck at ln(10) — pure random guessing |
+| No dropout | 0.001 | 64 | 0.0 | 98.94% | Overfitting: train loss → 0.008, val plateaued |
+| Tiny batch | 0.001 | 8 | 0.5 | 99.28% | Same accuracy, 3.7× slower (621s vs 169s) |
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Frontend | HTML5 Canvas, Vanilla JS (no frameworks) |
+| Backend | Python, Flask, flask-cors |
+| AI Model | TensorFlow 2.16, Keras |
+| Dataset | MNIST (70,000 handwritten digit images) |
+| Image processing | Pillow (resize, normalize) |
+| Visualization | Matplotlib |
+
+---
+
+## Key Concepts Implemented
+
+- **Convolutional Neural Network (CNN)** with 2 conv blocks
+- **Dropout regularization** to prevent overfitting
+- **Early stopping** with weight restoration to best epoch
+- **Preprocessing pipeline** — canvas PNG → normalized 28×28 tensor
+- **REST API** — browser communicates with model over HTTP/JSON
+- **Singleton model loader** — model loaded once, cached for all requests
+- **Hyperparameter experiments** — documented with hypothesis and results
+
+---
+
+## License
+
+MIT — feel free to use, modify, and build on this project.
