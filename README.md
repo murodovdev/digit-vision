@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white)
 ![TensorFlow](https://img.shields.io/badge/TensorFlow-2.16-FF6F00?style=flat&logo=tensorflow&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-3.0-000000?style=flat&logo=flask&logoColor=white)
 ![Accuracy](https://img.shields.io/badge/Accuracy-99.27%25-4ade80?style=flat)
@@ -30,9 +30,11 @@ No external AI APIs. The model is trained and served entirely locally.
 
 > Draw → Predict → See confidence scores across all 10 digits
 
-| Canvas | Prediction |
-|--------|------------|
-| User draws a digit (0–9) on the HTML5 canvas | CNN outputs probabilities for all classes. Top class shown with confidence % |
+<!-- Add a screenshot: take one from the running app and save to docs/demo.png -->
+<!-- Then uncomment this line: -->
+<!-- ![DigitVision demo](docs/demo.png) -->
+
+**How to run it locally:** follow the Quick Start below, open `frontend/index.html`, draw any digit and click Predict. Results appear instantly with a full probability bar chart.
 
 ---
 
@@ -131,10 +133,12 @@ Part of this project was running controlled experiments to understand how each h
 
 | Run | Learning Rate | Batch Size | Dropout | Accuracy | Key Finding |
 |-----|--------------|------------|---------|----------|-------------|
-| Baseline | 0.001 | 64 | 0.5 | **99.27%** | Best balance of speed and accuracy |
+| Baseline | 0.001 | 64 | 0.5 | **99.27%** | Best balance of speed and accuracy. Reproducible with `SEED=42` |
 | High LR | 0.05 | 64 | 0.5 | 10.28% | Loss stuck at ln(10) — pure random guessing |
 | No dropout | 0.001 | 64 | 0.0 | 98.94% | Overfitting: train loss → 0.008, val plateaued |
 | Tiny batch | 0.001 | 8 | 0.5 | 99.28% | Same accuracy, 3.7× slower (621s vs 169s) |
+| + Augmentation | 0.001 | 64 | 0.4 | 98.97% | Augmentation hurt — MNIST is already large enough |
+| + BatchNorm | 0.0005 | 64 | 0.4 | 99.18% | Architecture change broke old hyperparameters |
 
 ---
 
