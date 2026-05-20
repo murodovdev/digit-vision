@@ -30,9 +30,7 @@ No external AI APIs. The model is trained and served entirely locally.
 
 > Draw → Predict → See confidence scores across all 10 digits
 
-<!-- Add a screenshot: take one from the running app and save to docs/demo.png -->
-<!-- Then uncomment this line: -->
-<!-- ![DigitVision demo](docs/demo.png) -->
+![DigitVision demo](docs/demo.png)
 
 **How to run it locally:** follow the Quick Start below, open `frontend/index.html`, draw any digit and click Predict. Results appear instantly with a full probability bar chart.
 
